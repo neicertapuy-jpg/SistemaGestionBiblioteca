@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BiblioTech | Sistema de Biblioteca & API</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Encabezado Principal -->
+  <header class="navbar">
+    <div class="nav-container">
+      <div class="brand">
+        <div class="brand-icon">
+          <i class="fa-solid fa-book-bookmark"></i>
+        </div>
+        <div>
+          <h1 class="brand-title">BiblioTech</h1>
+          <span class="brand-subtitle">Sistema de Gestión de Biblioteca & API REST</span>
+        </div>
+      </div>
+
+      <div class="nav-actions">
+        <div id="apiStatusBadge" class="api-status online">
+          <span class="status-dot"></span>
+          <span id="apiStatusText">API En Línea</span>
+        </div>
+        <button id="btnResetData" class="btn btn-outline-sm" title="Restablecer datos de prueba">
+          <i class="fa-solid fa-rotate-right"></i> Reiniciar Datos
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <!-- Métricas / Dashboard de Resumen -->
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon icon-blue">
+          <i class="fa-solid fa-book"></i>
+        </div>
+        <div class="stat-info">
+          <span class="stat-label">Títulos Registrados</span>
+          <h3 id="statTotalLibros" class="stat-value">0</h3>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon icon-green">
+          <i class="fa-solid fa-circle-check"></i>
+        </div>
+        <div class="stat-info">
+          <span class="stat-label">Copias Disponibles</span>
+          <h3 id="statCopiasDisponibles" class="stat-value">0</h3>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon icon-amber">
+          <i class="fa-solid fa-hand-holding-hand"></i>
+        </div>
+        <div class="stat-info">
+          <span class="stat-label">Préstamos Activos</span>
+          <h3 id="statPrestamosActivos" class="stat-value">0</h3>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon icon-purple">
+          <i class="fa-solid fa-arrow-rotate-left"></i>
+        </div>
+        <div class="stat-info">
+          <span class="stat-label">Devoluciones Hechas</span>
+          <h3 id="statPrestamosDevueltos" class="stat-value">0</h3>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pestañas de Navegación -->
+    <nav class="tabs-nav">
+      <button class="tab-btn active" data-tab="tab-libros">
+        <i class="fa-solid fa-layer-group"></i> Catálogo de Libros
+      </button>
+      <button class="tab-btn" data-tab="tab-prestamos">
+        <i class="fa-solid fa-clipboard-list"></i> Gestión de Préstamos
+      </button>
+      <button class="tab-btn" data-tab="tab-nuevo-libro">
+        <i class="fa-solid fa-circle-plus"></i> Registrar Libro
+      </button>
+      <button class="tab-btn" data-tab="tab-api-docs">
+        <i class="fa-solid fa-code"></i> Documentación API
+      </button>
+    </nav>
+
+    <!-- Contenido Pestaña 1: Catálogo de Libros -->
+    <section id="tab-libros" class="tab-content active">
+      <!-- Barra de Filtros y Búsqueda -->
+      <div class="filter-bar">
+        <div class="search-box">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" id="searchInput" placeholder="Buscar por título, autor, ISBN o categoría...">
+        </div>
+
+        <div class="filter-controls">
+          <select id="filterCategoria" class="filter-select">
+            <option value="">Todas las Categorías</option>
+          </select>
+
+          <select id="filterDisponibilidad" class="filter-select">
+            <option value="all">Todas las Disponibilidades</option>
+            <option value="disponible">Solo Disponibles</option>
+            <option value="agotado">Agotados / Sin Copias</option>
+          </select>
+
+          <button id="btnOpenNewBookModal" class="btn btn-primary">
+            <i class="fa-solid fa-plus"></i> Nuevo Libro
+          </button>
+        </div>
+      </div>
+
+      <!-- Grid de Libros -->
+      <div id="booksContainer" class="books-grid">
+        <!-- Renderizado dinámico desde app.js -->
+      </div>
+
+      <!-- Estado vacío -->
+      <div id="noBooksMessage" class="empty-state hidden">
+        <i class="fa-solid fa-book-open-reader empty-icon"></i>
+        <h3>No se encontraron libros</h3>
+        <p>Intente modificar los criterios de búsqueda o registre un nuevo libro.</p>
+      </div>
+    </section>
+
+    <!-- Contenido Pestaña 2: Gestión de Préstamos -->
+    <section id="tab-prestamos" class="tab-content">
+      <div class="section-header">
+        <div>
+          <h2>Control y Gestión de Préstamos</h2>
+          <p class="section-desc">Monitorea los préstamos en curso, fechas de entrega y gestiona las devoluciones para actualizar el inventario.</p>
+        </div>
+        <div class="loan-filters">
+          <button class="loan-filter-btn active" data-loan-filter="TODOS">Todos</button>
+          <button class="loan-filter-btn" data-loan-filter="ACTIVO">Activos</button>
+          <button class="loan-filter-btn" data-loan-filter="DEVUELTO">Devueltos</button>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Libro Prestado</th>
+                <th>Usuario / Lector</th>
+                <th>Identificación</th>
+                <th>Fecha Préstamo</th>
+                <th>Fecha Devolución</th>
+                <th>Estado</th>
+                <th class="text-right">Acción</th>
+              </tr>
+            </thead>
+            <tbody id="loansTableBody">
+              <!-- Renderizado dinámico -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Estado vacío para préstamos -->
+        <div id="noLoansMessage" class="empty-state hidden">
+          <i class="fa-solid fa-inbox empty-icon"></i>
+          <h3>No hay préstamos para mostrar</h3>
+          <p>Seleccione un libro disponible en el catálogo para registrar un préstamo.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contenido Pestaña 3: Registrar Libro -->
+    <section id="tab-nuevo-libro" class="tab-content">
+      <div class="form-container">
+        <div class="form-card">
+          <div class="form-header">
+            <div class="form-header-icon">
+              <i class="fa-solid fa-book-medical"></i>
+            </div>
+            <div>
+              <h2>Registrar Nuevo Libro en el Catálogo</h2>
+              <p class="section-desc">Completa los datos para dar de alta un libro en la biblioteca a través del API (POST /api/libros).</p>
+            </div>
+          </div>
+
+          <form id="formCreateBook">
+            <div class="form-grid">
+              <div class="form-group full-width">
+                <label for="inputTitulo">Título del Libro <span class="required">*</span></label>
+                <input type="text" id="inputTitulo" class="form-control" placeholder="Ej: Cien años de soledad" required>
+              </div>
+
+              <div class="form-group">
+                <label for="inputAutor">Autor <span class="required">*</span></label>
+                <input type="text" id="inputAutor" class="form-control" placeholder="Ej: Gabriel García Márquez" required>
+              </div>
+
+              <div class="form-group">
+                <label for="inputIsbn">Código ISBN <span class="required">*</span></label>
+                <input type="text" id="inputIsbn" class="form-control" placeholder="Ej: 978-0307474728" required>
+                <small class="form-help">Debe ser único en el sistema.</small>
+              </div>
+
+              <div class="form-group">
+                <label for="inputCategoria">Categoría / Género <span class="required">*</span></label>
+                <input type="text" id="inputCategoria" class="form-control" placeholder="Ej: Novela, Tecnología, Clásico, Ciencia Ficción" required>
+              </div>
+
+              <div class="form-group">
+                <label for="inputCopias">Copias Totales en Biblioteca <span class="required">*</span></label>
+                <input type="number" id="inputCopias" class="form-control" min="1" max="100" value="3" required>
+              </div>
+
+              <div class="form-group">
+                <label for="inputAnio">Año de Publicación</label>
+                <input type="number" id="inputAnio" class="form-control" min="1000" max="2099" value="2023">
+              </div>
+
+              <div class="form-group">
+                <label for="inputEditorial">Editorial</label>
+                <input type="text" id="inputEditorial" class="form-control" placeholder="Ej: Planeta, Alfaguara, O'Reilly">
+              </div>
+
+              <div class="form-group full-width">
+                <label for="inputPortada">URL de la Portada (Opcional)</label>
+                <input type="url" id="inputPortada" class="form-control" placeholder="https://ejemplo.com/imagen.jpg (deja vacío para imagen automática)">
+              </div>
+
+              <div class="form-group full-width">
+                <label for="inputDescripcion">Sinopsis / Descripción</label>
+                <textarea id="inputDescripcion" class="form-control" rows="3" placeholder="Breve reseña sobre el contenido del libro..."></textarea>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="button" class="btn btn-secondary" onclick="switchTab('tab-libros')">Cancelar</button>
+              <button type="submit" class="btn btn-primary" id="btnSubmitBook">
+                <i class="fa-solid fa-cloud-arrow-up"></i> Guardar Libro en API
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contenido Pestaña 4: Documentación API -->
+    <section id="tab-api-docs" class="tab-content">
+      <div class="docs-container">
+        <div class="docs-header">
+          <h2><i class="fa-solid fa-network-wired"></i> Especificación Técnica de la API REST</h2>
+          <p class="section-desc">Documentación formal de los endpoints desarrollados en el backend para la actividad.</p>
+        </div>
+
+        <div class="api-endpoints-list">
+          <!-- Endpoint 1 -->
+          <div class="endpoint-card">
+            <div class="endpoint-header">
+              <span class="http-badge get">GET</span>
+              <code class="endpoint-path">/api/libros</code>
+              <span class="endpoint-title">Consultar libros y disponibilidad</span>
+            </div>
+            <p class="endpoint-desc">Retorna la lista completa de libros con soporte para filtros por query params.</p>
+            <div class="endpoint-details">
+              <strong>Parámetros de consulta (opcionales):</strong>
+              <code>?q=termino</code> (título, autor, ISBN), <code>?disponible=true|false</code>, <code>?categoria=nombre</code>
+            </div>
+          </div>
+
+          <!-- Endpoint 2 -->
+          <div class="endpoint-card">
+            <div class="endpoint-header">
+              <span class="http-badge get">GET</span>
+              <code class="endpoint-path">/api/libros/:id</code>
+              <span class="endpoint-title">Detalle de libro e historial</span>
+            </div>
+            <p class="endpoint-desc">Retorna el libro específico con su stock actual e historial de préstamos vinculados.</p>
+          </div>
+
+          <!-- Endpoint 3 -->
+          <div class="endpoint-card">
+            <div class="endpoint-header">
+              <span class="http-badge post">POST</span>
+              <code class="endpoint-path">/api/libros</code>
+              <span class="endpoint-title">Registrar nuevo libro</span>
+            </div>
+            <p class="endpoint-desc">Registra un nuevo libro. Valida que el ISBN sea único y que las copias sean mayores a 0.</p>
+            <div class="code-block">
+              <pre><code>{
+  "titulo": "Clean Architecture",
+  "autor": "Robert C. Martin",
+  "isbn": "978-0134494166",
+  "categoria": "Software",
+  "copiasTotales": 4
+}</code></pre>
+            </div>
+          </div>
+
+          <!-- Endpoint 4 -->
+          <div class="endpoint-card">
+            <div class="endpoint-header">
+              <span class="http-badge post">POST</span>
+              <code class="endpoint-path">/api/prestamos</code>
+              <span class="endpoint-title">Registrar nuevo préstamo</span>
+            </div>
+            <p class="endpoint-desc">Crea un préstamo y <strong>descuenta automáticamente 1 ejemplar</strong> de las copias disponibles. Si no hay copias, retorna código HTTP 400.</p>
+            <div class="code-block">
+              <pre><code>{
+  "libroId": "b1a2c3d4-0001",
+  "usuarioNombre": "María Gómez",
+  "usuarioIdentificacion": "0912345678",
+  "usuarioEmail": "maria@correo.com",
+  "diasPrestamo": 14
+}</code></pre>
+            </div>
+          </div>
+
+          <!-- Endpoint 5 -->
+          <div class="endpoint-card">
+            <div class="endpoint-header">
+              <span class="http-badge put">PUT</span>
+              <code class="endpoint-path">/api/prestamos/:id/devolver</code>
+              <span class="endpoint-title">Gestionar devolución de libro</span>
+            </div>
+            <p class="endpoint-desc">Marca el préstamo como DEVUELTO y <strong>reintegra automáticamente 1 ejemplar</strong> a las copias disponibles del libro.</p>
+          </div>
+
+          <!-- Endpoint 6 -->
+          <div class="endpoint-card">
+            <div class="endpoint-header">
+              <span class="http-badge get">GET</span>
+              <code class="endpoint-path">/api/estadisticas</code>
+              <span class="endpoint-title">Consultar estadísticas globales</span>
+            </div>
+            <p class="endpoint-desc">Entrega métricas de totales de libros, inventario disponible, préstamos activos y categorías.</p>
+          </div>
+
+          <!-- Endpoint 7 -->
+          <div class="endpoint-card">
+            <div class="endpoint-header">
+              <span class="http-badge delete">DELETE</span>
+              <code class="endpoint-path">/api/libros/:id</code>
+              <span class="endpoint-title">Eliminar libro</span>
+            </div>
+            <p class="endpoint-desc">Elimina el libro si y solo si no posee préstamos activos pendientes de devolución.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal para Solicitar Préstamo -->
+  <div id="modalPrestamo" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modalPrestamoTitle"><i class="fa-solid fa-book-open-reader"></i> Solicitar Préstamo</h3>
+        <button class="modal-close" onclick="closeModal('modalPrestamo')">&times;</button>
+      </div>
+
+      <form id="formCrearPrestamo">
+        <input type="hidden" id="loanLibroId">
+
+        <div class="selected-book-preview">
+          <div class="preview-badge">Libro Seleccionado</div>
+          <h4 id="loanPreviewTitulo">Cargando título...</h4>
+          <p id="loanPreviewDetalles">Autor: - | Disponibles: -</p>
+        </div>
+
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="loanUsuarioNombre">Nombre Completo del Lector <span class="required">*</span></label>
+            <input type="text" id="loanUsuarioNombre" class="form-control" placeholder="Ej: Juan Pérez" required>
+          </div>
+
+          <div class="form-group">
+            <label for="loanUsuarioIdentificacion">Cédula / Documento de Identidad <span class="required">*</span></label>
+            <input type="text" id="loanUsuarioIdentificacion" class="form-control" placeholder="Ej: 0928374651" required>
+          </div>
+
+          <div class="form-group">
+            <label for="loanUsuarioEmail">Correo Electrónico</label>
+            <input type="email" id="loanUsuarioEmail" class="form-control" placeholder="juan.perez@email.com">
+          </div>
+
+          <div class="form-group">
+            <label for="loanDias">Duración del Préstamo</label>
+            <select id="loanDias" class="form-control">
+              <option value="7">7 Días (1 semana)</option>
+              <option value="14" selected>14 Días (2 semanas - Estándar)</option>
+              <option value="21">21 Días (3 semanas)</option>
+              <option value="30">30 Días (1 mes)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="loanNotas">Observaciones (Opcional)</label>
+            <input type="text" id="loanNotas" class="form-control" placeholder="Ej: Trabajo de fin de ciclo">
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('modalPrestamo')">Cancelar</button>
+          <button type="submit" class="btn btn-primary" id="btnConfirmarPrestamo">
+            <i class="fa-solid fa-check"></i> Confirmar Préstamo
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal para Ver Detalles del Libro -->
+  <div id="modalDetalleLibro" class="modal-backdrop hidden">
+    <div class="modal-box modal-lg">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-circle-info"></i> Ficha Técnica del Libro</h3>
+        <button class="modal-close" onclick="closeModal('modalDetalleLibro')">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div id="detalleLibroContent">
+          <!-- Renderizado dinámico -->
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('modalDetalleLibro')">Cerrar</button>
+        <button type="button" class="btn btn-primary" id="btnDetallePrestar">
+          <i class="fa-solid fa-hand-holding-hand"></i> Solicitar Préstamo
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contenedor de Alertas Toast -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- Scripts -->
+  <script src="app.js"></script>
+</body>
+</html>
